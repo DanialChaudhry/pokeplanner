@@ -1,0 +1,75 @@
+{
+  "checked_on": "2026-10-04",
+  "revision": "c248fb3f8cc9934ded800e489567c5c0eeee92eb",
+  "catalog_species_verified": 8,
+  "growth_families_verified": [
+    "erratic",
+    "fast",
+    "fluctuating",
+    "medium-fast",
+    "medium-slow",
+    "slow"
+  ],
+  "growth_threshold_checks": 600,
+  "growth_boundary_checks": 1788,
+  "primary_shuffle_indices_verified": 32,
+  "primary_nature_affinities_verified": 25,
+  "sources": [
+    {
+      "path": "src/pokemon.c",
+      "git_blob": "2700366a181d78c2c6543f3846bc9e94165086e0",
+      "sha256": "a7ef33327cbd2a32552daacf0cac60979ba10967eec686792b9640f10506946c"
+    },
+    {
+      "path": "res/pokemon/.shared/exp_tables.csv",
+      "git_blob": "3d5d9cf6602532233c1c83ed0e38608b57f74181",
+      "sha256": "c819a721b79c8dbf7aa10362fba5a32a4d0177525e096560fa404a4acdf08fab"
+    },
+    {
+      "path": "generated/natures.txt",
+      "git_blob": "bfbc2ed012be18927d0676d841aed161dfdd3a24",
+      "sha256": "4f381eabd9ffe2aa931fcf6c58f44c15d359f9f9f7442cd8fccdf3f774a63fc9"
+    },
+    {
+      "path": "res/pokemon/magikarp/data.json",
+      "git_blob": "3988e9b1206bbfd6ce417c6f8cd1b7165b81cea1",
+      "sha256": "df3d95cd266a5a3597f6f88b50e65d47919798d5ca08b354f701832eedfd1e02"
+    },
+    {
+      "path": "res/pokemon/turtwig/data.json",
+      "git_blob": "b4833c99c343a609a02fc9da2d31820f17791755",
+      "sha256": "83f4ab8e3de79f2f5211927b86d25dd033971d39f91b556bce63f873347f2ec9"
+    },
+    {
+      "path": "res/pokemon/chimchar/data.json",
+      "git_blob": "4851066bf309cceba22aa9945c54965c5ef64951",
+      "sha256": "c16fbd0009ef377486af60a93cd518e33eef288f4371d36f7e1e7342f89a829c"
+    },
+    {
+      "path": "res/pokemon/piplup/data.json",
+      "git_blob": "6a38b8059b8b19c95f4e27598bb3ea10b63b621e",
+      "sha256": "fce66d7ac845e28d2e22ce71a8fda20b47b1da09c9b85bfa17139ecaffc20fcf"
+    },
+    {
+      "path": "res/pokemon/starly/data.json",
+      "git_blob": "715c8610fac6caca426697b77b1e98754cf7047c",
+      "sha256": "5b3339c522eedf7ed89b0f68274fc09835994fda30e2ee856981e6c7ce729fd4"
+    },
+    {
+      "path": "res/pokemon/bidoof/data.json",
+      "git_blob": "a15682ae09b2e9130f91988968d91f88ba024131",
+      "sha256": "01efb0491e4518717c82eb71b2d4bf0b6c3ed395186cfdcf5565807a4e228def"
+    },
+    {
+      "path": "res/pokemon/shinx/data.json",
+      "git_blob": "c9cb368788b86b80658c7fe9518ffdba4363eab7",
+      "sha256": "4d16618a902b11086886a52df03546d0ab6ccf43784afe17c9cc1cfe95d18dcd"
+    },
+    {
+      "path": "res/pokemon/burmy/data.json",
+      "git_blob": "fad743799ae0431bab51ade11dd8b5ef2f2b55d1",
+      "sha256": "031af6340a7b9852047368dd91c5965672618f1527e0e29a834121e895a0b449"
+    }
+  ],
+  "retail_save_compatibility": "unverified; no retail save used"
+}

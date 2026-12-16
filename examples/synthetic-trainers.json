@@ -1,0 +1,69 @@
+[
+  {
+    "id": "synthetic-1",
+    "name": "Synthetic sparring partner",
+    "team": [
+      {
+        "id": "synthetic-enemy",
+        "species_id": 396,
+        "form": 0,
+        "nickname": "",
+        "level": 5,
+        "types": [
+          "normal",
+          "flying"
+        ],
+        "stats": {
+          "hp": 20,
+          "attack": 10,
+          "defense": 8,
+          "special_attack": 7,
+          "special_defense": 8,
+          "speed": 10
+        },
+        "hp": 20,
+        "ability": "keen-eye",
+        "held_item": null,
+        "moves": [
+          {
+            "move": "tackle",
+            "pp": 35
+          },
+          {
+            "move": "growl",
+            "pp": 40
+          },
+          {
+            "move": "quick-attack",
+            "pp": 30
+          }
+        ],
+        "status": "healthy",
+        "stages": {
+          "attack": 0,
+          "defense": 0,
+          "special_attack": 0,
+          "special_defense": 0,
+          "speed": 0
+        },
+        "location": "party",
+        "encounter": null,
+        "nature": null,
+        "personality": null,
+        "experience": null,
+        "ivs": null,
+        "evs": null,
+        "provenance": "manual-observed-stats"
+      }
+    ],
+    "ai_flags": [
+      "Basic"
+    ],
+    "source_ai_flags": [],
+    "items": [],
+    "battle_type": "Singles",
+    "location": null,
+    "major": false,
+    "provenance": "hand-authored-synthetic-v1"
+  }
+]

@@ -1,0 +1,21 @@
+name: pokeplanner-demo
+services:
+  api:
+    build: .
+    command: ["python", "scripts/serve_local.py", "--container", "--demo"]
+    volumes:
+      - demo-data:/app/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/runs/demo-training')"]
+      interval: 3s
+      timeout: 5s
+      retries: 15
+  frontend:
+    build: ./frontend
+    ports:
+      - "127.0.0.1:8080:80"
+    depends_on:
+      api:
+        condition: service_healthy
+volumes:
+  demo-data:

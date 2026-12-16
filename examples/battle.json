@@ -1,0 +1,185 @@
+{
+  "player": [
+    {
+      "id": "starter",
+      "species_id": 393,
+      "form": 0,
+      "nickname": "",
+      "level": 10,
+      "types": [
+        "water"
+      ],
+      "stats": {
+        "hp": 32,
+        "attack": 16,
+        "defense": 17,
+        "special_attack": 20,
+        "special_defense": 18,
+        "speed": 14
+      },
+      "hp": 32,
+      "ability": "torrent",
+      "held_item": null,
+      "moves": [
+        {
+          "move": "pound",
+          "pp": 35
+        },
+        {
+          "move": "growl",
+          "pp": 40
+        },
+        {
+          "move": "surf",
+          "pp": 15
+        }
+      ],
+      "status": "healthy",
+      "stages": {
+        "attack": 0,
+        "defense": 0,
+        "special_attack": 0,
+        "special_defense": 0,
+        "speed": 0
+      },
+      "location": "party",
+      "encounter": null,
+      "nature": null,
+      "personality": null,
+      "experience": null,
+      "ivs": null,
+      "evs": null,
+      "provenance": "manual-observed-stats"
+    }
+  ],
+  "trainer": {
+    "id": "synthetic-1",
+    "name": "Synthetic sparring partner",
+    "team": [
+      {
+        "id": "synthetic-enemy",
+        "species_id": 396,
+        "form": 0,
+        "nickname": "",
+        "level": 5,
+        "types": [
+          "normal",
+          "flying"
+        ],
+        "stats": {
+          "hp": 20,
+          "attack": 10,
+          "defense": 8,
+          "special_attack": 7,
+          "special_defense": 8,
+          "speed": 10
+        },
+        "hp": 20,
+        "ability": "keen-eye",
+        "held_item": null,
+        "moves": [
+          {
+            "move": "tackle",
+            "pp": 35
+          },
+          {
+            "move": "growl",
+            "pp": 40
+          },
+          {
+            "move": "quick-attack",
+            "pp": 30
+          }
+        ],
+        "status": "healthy",
+        "stages": {
+          "attack": 0,
+          "defense": 0,
+          "special_attack": 0,
+          "special_defense": 0,
+          "speed": 0
+        },
+        "location": "party",
+        "encounter": null,
+        "nature": null,
+        "personality": null,
+        "experience": null,
+        "ivs": null,
+        "evs": null,
+        "provenance": "manual-observed-stats"
+      }
+    ],
+    "ai_flags": [
+      "Basic"
+    ],
+    "source_ai_flags": [],
+    "items": [],
+    "battle_type": "Singles",
+    "location": null,
+    "major": false,
+    "provenance": "hand-authored-synthetic-v1"
+  },
+  "run": {
+    "id": "example",
+    "revision": 1,
+    "reviewed": true,
+    "roster": [
+      {
+        "id": "starter",
+        "species_id": 393,
+        "form": 0,
+        "nickname": "",
+        "level": 10,
+        "types": [
+          "water"
+        ],
+        "stats": {
+          "hp": 32,
+          "attack": 16,
+          "defense": 17,
+          "special_attack": 20,
+          "special_defense": 18,
+          "speed": 14
+        },
+        "hp": 32,
+        "ability": "torrent",
+        "held_item": null,
+        "moves": [
+          {
+            "move": "pound",
+            "pp": 35
+          },
+          {
+            "move": "growl",
+            "pp": 40
+          },
+          {
+            "move": "surf",
+            "pp": 15
+          }
+        ],
+        "status": "healthy",
+        "stages": {
+          "attack": 0,
+          "defense": 0,
+          "special_attack": 0,
+          "special_defense": 0,
+          "speed": 0
+        },
+        "location": "party",
+        "encounter": null,
+        "nature": null,
+        "personality": null,
+        "experience": null,
+        "ivs": null,
+        "evs": null,
+        "provenance": "manual-observed-stats"
+      }
+    ],
+    "level_cap": 100,
+    "duplicate_clause": false,
+    "consumed_encounters": [],
+    "completed_trainers": [],
+    "ruleset": "platinum-gen4-singles-v1"
+  }
+}

@@ -1,0 +1,56 @@
+name: quality
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: platinum
+          POSTGRES_PASSWORD: ci-only
+          POSTGRES_DB: platinum
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U platinum"
+          --health-interval 5s --health-timeout 3s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.lock
+      - run: pip install --no-deps -e .
+      - run: python scripts/quality.py
+      - run: python scripts/smoke_http.py
+      - run: alembic upgrade head && alembic check && alembic downgrade base && alembic upgrade head
+        env:
+          DATABASE_URL: postgresql+psycopg://platinum:ci-only@localhost/platinum
+      - run: python scripts/postgres_smoke.py
+        env:
+          DATABASE_URL: postgresql+psycopg://platinum:ci-only@localhost/platinum
+      - run: python frontend/scripts/contracts.py --check
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm install --global pnpm@11.25.0
+      - run: pnpm install --frozen-lockfile && pnpm format:check && pnpm test && pnpm build
+        working-directory: frontend
+      - run: python scripts/smoke_launcher.py
+      - run: pnpm exec playwright install --with-deps chromium && pnpm test:e2e
+        working-directory: frontend
+      - run: docker compose -f compose.demo.yaml up --build --detach --wait --wait-timeout 120
+      - name: Verify the UI and API through the proxy
+        run: |
+          curl --fail --retry 5 --retry-connrefused http://127.0.0.1:8080/ | grep 'id="root"'
+          curl --fail http://127.0.0.1:8080/api/v1/runs/demo-training | grep 'demo-training'
+      - if: always()
+        run: docker compose -f compose.demo.yaml down
+      - run: docker compose up --build --detach --wait --wait-timeout 120
+        env:
+          POSTGRES_PASSWORD: ci-only
+      - run: curl --fail --retry 5 --retry-connrefused http://127.0.0.1:8080/api/v1/ready
+      - if: always()
+        run: docker compose down
+        env:
+          POSTGRES_PASSWORD: ci-only
