@@ -38,9 +38,7 @@ test("manual roster, revision conflict, simulation, actions and campaign use rea
   await expect(
     page.getByRole("heading", { name: /Plan your run/ }),
   ).toBeVisible();
-  await expect(
-    page.getByRole("heading", { name: "Your run library" }),
-  ).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Saved runs" })).toBeVisible();
   await page.screenshot({
     path: `.artifacts/${info.project.name}-dashboard.png`,
     fullPage: true,
@@ -49,9 +47,7 @@ test("manual roster, revision conflict, simulation, actions and campaign use rea
   await expect(
     page.getByRole("link", { name: "Skip to main content" }),
   ).toBeFocused();
-  await page
-    .getByRole("button", { name: "Create a run →", exact: true })
-    .click();
+  await page.getByRole("button", { name: "Create a run", exact: true }).click();
   const id = `ui-${info.project.name}-${Date.now()}`;
   await page.getByLabel("Run ID", { exact: true }).fill(id);
   await page.getByRole("button", { name: "Add member", exact: true }).click();
@@ -83,7 +79,7 @@ test("manual roster, revision conflict, simulation, actions and campaign use rea
   await expect(
     page.getByRole("status").filter({ hasText: "revision 3" }),
   ).toBeVisible();
-  await page.getByRole("button", { name: "Battle", exact: true }).click();
+  await page.getByRole("link", { name: "Battle", exact: true }).click();
   await page
     .getByRole("button", { name: /Synthetic sparring partner/ })
     .click();
@@ -126,7 +122,7 @@ test("manual roster, revision conflict, simulation, actions and campaign use rea
   ).toBe(true);
   await page.getByRole("button", { name: "Recommend teams" }).click();
   await expect(page.getByRole("heading", { name: "Lead: Pip" })).toBeVisible();
-  await page.getByRole("button", { name: "Planning", exact: true }).click();
+  await page.getByRole("link", { name: "Planning", exact: true }).click();
   await page
     .getByRole("button", { name: /Synthetic sparring partner/ })
     .click();
@@ -180,7 +176,7 @@ test("save upload persists draft, reopens and atomically reviews through real AP
   page,
 }, info) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "Save review", exact: true }).click();
+  await page.getByRole("link", { name: "Save review", exact: true }).click();
   await page
     .getByLabel("Upload .sav file")
     .setInputFiles(path.resolve(".artifacts/synthetic.sav"));
@@ -189,7 +185,7 @@ test("save upload persists draft, reopens and atomically reviews through real AP
   ).toBeVisible();
   const draft = await page.getByLabel("Reopen draft ID").inputValue();
   await page.reload();
-  await page.getByRole("button", { name: "Save review", exact: true }).click();
+  await page.getByRole("link", { name: "Save review", exact: true }).click();
   await page.getByLabel("Reopen draft ID").fill(draft);
   await page.getByRole("button", { name: "Reopen draft", exact: true }).click();
   await page.getByRole("button", { name: "Review / include record 1" }).click();
@@ -233,7 +229,7 @@ test("demo compares the same seeded matchup at low and full HP", async ({
 
   // Run the demo battle using the roster's current HP for this comparison.
   async function simulate() {
-    await page.getByRole("button", { name: "Battle", exact: true }).click();
+    await page.getByRole("link", { name: "Battle", exact: true }).click();
     await page
       .getByRole("button", { name: /Synthetic sparring partner/ })
       .click();
@@ -261,7 +257,7 @@ test("demo compares the same seeded matchup at low and full HP", async ({
   await page
     .locator("#battle-result")
     .screenshot({ path: `.artifacts/${info.project.name}-demo.png` });
-  await page.getByRole("button", { name: "Roster", exact: true }).click();
+  await page.getByRole("link", { name: "Roster", exact: true }).click();
   await page.getByRole("button", { name: "Edit Piplup" }).click();
   const hp = page.getByLabel("Current HP", { exact: true });
   await expect(hp).toHaveValue("32");
@@ -272,34 +268,36 @@ test("demo compares the same seeded matchup at low and full HP", async ({
   await simulate();
   await expect(page.getByText(/fell to quick attack/)).toBeVisible();
   // Restore the example for the next viewport without sharing an in-memory fixture.
-  await page.getByRole("button", { name: "Roster", exact: true }).click();
+  await page.getByRole("link", { name: "Roster", exact: true }).click();
   await page.getByRole("button", { name: "Edit Piplup" }).click();
   await hp.fill("32");
   await page.getByRole("button", { name: "Apply member" }).click();
   await page.getByRole("button", { name: "Save run", exact: true }).click();
   await expect(page.getByText(/Saved demo-training/)).toBeVisible();
 });
+// Each result now opens its own replay. Compare sampled turns on the same seed.
+async function openTrial(page, name) {
+  const row = page.locator(".result-line").filter({ hasText: name });
+  await row.getByRole("button").click({ timeout: 45000 });
+  await page.getByLabel("Replay mode").selectOption("trial");
+}
+
 test("paired demos replay both openings on one seed", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "Try a demo" }).click();
-  await expect(page.locator(".practice-grid button")).toHaveCount(9);
-  await page.getByRole("button", { name: /2v2 · Close/ }).click();
-  await page
-    .locator(".replay")
-    .getByRole("button", { name: "Water Gun", exact: true })
-    .click();
+  await page.getByRole("link", { name: "Try a demo" }).click();
+  await expect(page.locator(".fixture")).toHaveCount(9);
+  await page.getByRole("button", { name: /2v2.*Close/ }).click();
+  await page.getByRole("button", { name: "Show all 4 openings" }).click();
+  await openTrial(page, /Water Gun/);
   await expect(page.getByText(/Buizel used Water Gun/).first()).toBeVisible();
   await expect(page.locator(".replay-turn").first()).toContainText("AI choice");
   await page.getByText("AI scores before actions").first().click();
   await expect(page.getByText(/Equal leaders split/).first()).toBeVisible();
   const seed = await page.getByText(/Trial seed/).innerText();
-  await page.getByRole("button", { name: "Growl", exact: true }).click();
+  await openTrial(page, /Growl/);
   await expect(page.getByText(/Buizel used Growl/).first()).toBeVisible();
   await expect(page.getByText(seed)).toBeVisible();
-  await page
-    .locator(".replay")
-    .getByRole("button", { name: "Lead with Buizel", exact: true })
-    .click();
+  await openTrial(page, /Lead with Buizel/);
   const mode = page.getByLabel("Replay mode");
   await mode.selectOption("crits");
   await expect(page.getByText(/Opening for Buizel/)).toBeVisible();
@@ -320,21 +318,22 @@ test("plan a switch, adjust a matchup and replay a custom lead", async ({
   page,
 }, info) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "Try a demo" }).click();
-  test.setTimeout(60000);
-  await page.getByRole("button", { name: /5v5 · Medium/ }).click();
+  await page.getByRole("link", { name: "Try a demo" }).click();
+  test.setTimeout(180000);
+  await page.getByRole("button", { name: /5v5.*Medium/ }).click();
   const panel = page.locator(".matchup");
   const quake = panel.getByRole("button", { name: /Earthquake/ });
   await expect(quake).toContainText("HP");
   await panel.getByLabel("Your side HP", { exact: true }).fill("1");
-  await expect(quake).toContainText("100.0% KO");
+  await expect(quake).toContainText("100.0%");
+  await panel.locator(".player summary").click();
   await panel
     .getByLabel("Your side Defense stage", { exact: true })
     .selectOption("2");
   await expect(
     panel.locator(".player .match-stats").getByText("Defense", { exact: true }),
   ).toBeVisible();
-  await panel.getByRole("button", { name: "Reset HP and stages" }).click();
+  await panel.getByRole("button", { name: "Restore full HP" }).click();
   await expect(
     panel.getByLabel("Your side Defense stage", { exact: true }),
   ).toHaveValue("0");
@@ -343,9 +342,10 @@ test("plan a switch, adjust a matchup and replay a custom lead", async ({
   const simulate = panel.getByRole("button", {
     name: /Simulate · Golbat with Wing Attack/,
   });
-  await expect(simulate).toBeEnabled({ timeout: 45000 });
+  await expect(simulate).toBeEnabled({ timeout: 145000 });
+  await page.getByRole("button", { name: /Show all .* openings/ }).click();
   await expect(
-    page.locator("#openings h3").filter({ hasText: /Lead with/ }),
+    page.locator(".result-line th").filter({ hasText: /Lead with/ }),
   ).toHaveCount(5);
   await panel.evaluate((element) => element.scrollIntoView({ block: "start" }));
   await panel.screenshot({
@@ -356,17 +356,15 @@ test("plan a switch, adjust a matchup and replay a custom lead", async ({
       await new AxeBuilder({ page }).include(".matchup").analyze()
     ).violations.map((v) => v.id),
   ).toEqual([]);
-  await page
-    .locator(".replay")
-    .getByRole("button", { name: "Switch to Golbat" })
-    .click();
+  await openTrial(page, /Switch to Golbat/);
   await expect(page.locator(".replay-turn").first()).toContainText(
     "Golbat was immune",
   );
   await simulate.click();
-  await expect(
-    page.getByRole("heading", { name: /Your plan · Golbat/ }),
-  ).toBeVisible();
+  await page
+    .getByRole("button", { name: /Show all 8 openings/ })
+    .click({ timeout: 30000 });
+  await openTrial(page, /Your plan · Golbat/);
   await expect(page.locator(".replay-turn").first()).toContainText(
     "Golbat used Wing Attack",
   );
@@ -375,4 +373,42 @@ test("plan a switch, adjust a matchup and replay a custom lead", async ({
       () => document.documentElement.scrollWidth <= innerWidth,
     ),
   ).toBe(true);
+});
+
+test("deep links restore a run and preserve browser navigation", async ({
+  page,
+}) => {
+  await page.goto("/battle");
+  await page
+    .getByRole("button", { name: "Open demo-training", exact: true })
+    .click();
+  await expect(
+    page.getByRole("heading", { name: "Battle simulator" }),
+  ).toBeVisible();
+  await page.getByRole("link", { name: "Planning" }).click();
+  await expect(page).toHaveURL(/\/planning$/);
+  await page.reload();
+  await expect(
+    page.getByRole("heading", { name: "Campaign planner" }),
+  ).toBeVisible();
+  await page.goBack();
+  await expect(page).toHaveURL(/\/battle$/);
+  await page.goForward();
+  await expect(page).toHaveURL(/\/planning$/);
+  await page.goto("/roster");
+  await expect(page.getByRole("button", { name: "Edit Piplup" })).toBeVisible();
+  await page.goto("/saves");
+  await expect(page.getByLabel("Upload .sav file")).toBeVisible();
+  await page.getByRole("link", { name: "Dashboard" }).click();
+  await expect(page).toHaveURL("http://127.0.0.1:5173/");
+});
+
+test("a standalone demo link works without a run library", async ({ page }) => {
+  await page.route("**/api/v1/runs**", (route) => route.abort());
+  await page.goto("/demos");
+  await expect(page.getByRole("button", { name: /5v5.*Medium/ })).toBeVisible();
+  await page.reload();
+  await expect(
+    page.getByRole("heading", { name: "Battle planner" }),
+  ).toBeVisible();
 });

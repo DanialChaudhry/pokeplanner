@@ -89,7 +89,7 @@ export default function Planning({ run, metadata, dirty }) {
       <div className="section-head">
         <div>
           <p className="eyebrow">PLANNING / CONDITIONAL ESTIMATES</p>
-          <h1>See beyond one fight.</h1>
+          <h1>Campaign planner</h1>
         </div>
       </div>
       <Errors error={error} />

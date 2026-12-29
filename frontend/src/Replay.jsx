@@ -167,7 +167,7 @@ function Timeline({ battle }) {
 }
 
 // Fetch a seeded trial or fixed-roll plan for the selected opening.
-export default function Replay({ rows, initial }) {
+export default function Replay({ rows, initial, inline = false }) {
   // Trial indices share seeds across openings. When possible, start with a
   // seed where the first and last openings led to different outcomes.
   const changed =
@@ -241,7 +241,7 @@ export default function Replay({ rows, initial }) {
           seed.
         </p>
       )}
-      {rows.length > 1 && (
+      {!inline && rows.length > 1 && (
         <div className="segments">
           {rows.map((r, i) => (
             <button

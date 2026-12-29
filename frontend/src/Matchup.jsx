@@ -4,6 +4,7 @@ import { Errors, Field } from "./components";
 import { displayName, pct, STAT_FIELDS } from "./model";
 import { moveLabel } from "./Replay";
 import "./matchup.css";
+import { remainingHealth } from "./matchupDisplay";
 
 const statNames = ["HP", "Attack", "Defense", "Sp. Atk", "Sp. Def", "Speed"];
 const stages = Array.from({ length: 13 }, (_, i) => i - 6);
@@ -26,7 +27,9 @@ function usePreview(player, opponent) {
         body,
         signal: controller.signal,
       })
-        .then((data) => setResponse({ body, attempt, data }))
+        .then((data) => {
+          if (!controller.signal.aborted) setResponse({ body, attempt, data });
+        })
         .catch((error) => {
           if (!controller.signal.aborted) setResponse({ body, attempt, error });
         });
@@ -50,7 +53,12 @@ function usePreview(player, opponent) {
 // Filter one roster and let the user change the combatant on that side.
 function Team({ members, active, choose, metadata, side }) {
   const [query, setQuery] = useState("");
-  const label = side === "player" ? "Your team" : "Opponent team";
+  const label =
+    side === "opponent"
+      ? "Opponent’s party"
+      : members.some((member) => member.location === "box")
+        ? "Your party and box"
+        : "Your party";
   const visible = members.filter((p) =>
     [
       displayName(p, metadata),
@@ -139,12 +147,18 @@ function Stats({ mon, info, update, label }) {
   );
 }
 
-// Show one move's damage range and expandable roll details.
-function Move({ move, active, choose }) {
+// Show server-calculated damage and KO odds in a selectable move row.
+function Move({ move, active, expanded, choose, rollsId }) {
   const [low, high] = move.range_fraction;
   return (
     <div className="match-move">
-      <button type="button" aria-pressed={active} onClick={choose}>
+      <button
+        type="button"
+        aria-pressed={active}
+        aria-expanded={expanded}
+        aria-controls={rollsId}
+        onClick={choose}
+      >
         <span>
           <b>{moveLabel(move.name)}</b>
           <small>
@@ -152,6 +166,7 @@ function Move({ move, active, choose }) {
             {move.priority > 0 ? " · +" + move.priority : ""}
           </small>
         </span>
+        <span>{move.pp ?? "—"}</span>
         <span>
           {!move.power ? (
             moveLabel(move.effect)
@@ -163,29 +178,40 @@ function Move({ move, active, choose }) {
                 {pct(low)} – {pct(high)}
               </b>
               <small>
-                {move.rolls[0]}–{move.rolls.at(-1)} HP · {pct(move.ko)} KO
+                {move.rolls[0]}–{move.rolls.at(-1)} HP
               </small>
             </>
           )}
         </span>
+        <span>{move.power ? pct(move.ko) : "—"}</span>
       </button>
-      <details>
-        <summary>
-          {move.pp != null ? move.pp + " PP · " : ""}
-          {move.accuracy ? move.accuracy + "% accuracy" : "Always hits"} ·
-          Details
-        </summary>
-        {move.power ? (
-          <div>
-            <b>Power {move.power} · Normal rolls</b>
-            <p>{move.rolls.join(", ")}</p>
-            <b>Critical rolls</b>
-            <p>{move.critical_rolls.join(", ") || "Critical hits blocked"}</p>
-          </div>
-        ) : (
-          <p>{moveLabel(move.effect)}</p>
-        )}
-      </details>
+    </div>
+  );
+}
+
+// Show the selected move without changing the height of either fighter.
+function RollDetails({ move, side }) {
+  return (
+    <div className={"roll-details " + side}>
+      {move && (
+        <>
+          <strong>
+            {side === "player" ? "Your move" : "Opponent’s move"} ·{" "}
+            {moveLabel(move.name)}
+          </strong>
+          <p>{move.accuracy ? move.accuracy + "% accuracy" : "Always hits"}</p>
+          {move.power ? (
+            <>
+              <b>Power {move.power} · Normal rolls</b>
+              <p>{move.rolls.join(", ")}</p>
+              <b>Critical rolls</b>
+              <p>{move.critical_rolls.join(", ") || "Critical hits blocked"}</p>
+            </>
+          ) : (
+            <p>{moveLabel(move.effect)}</p>
+          )}
+        </>
+      )}
     </div>
   );
 }
@@ -201,11 +227,22 @@ function Fighter({
   selected,
   select,
   metadata,
+  incoming,
+  expanded,
+  rollsId,
 }) {
   const label = side === "player" ? "Your side" : "Opponent";
   const name = info?.name || displayName({ ...mon, nickname: "" }, metadata);
+  const hp = remainingHealth(mon.hp, mon.stats.hp, incoming?.rolls);
   return (
     <article className={"fighter " + side} aria-label={label}>
+      <Team
+        members={members}
+        active={mon}
+        choose={choose}
+        metadata={metadata}
+        side={side}
+      />
       <div className="fighter-head">
         <div>
           <b className="eyebrow">
@@ -235,6 +272,7 @@ function Fighter({
         <input
           aria-label={label + " HP"}
           type="number"
+          inputMode="numeric"
           min="1"
           max={mon.stats.hp}
           value={mon.hp}
@@ -246,33 +284,42 @@ function Fighter({
           }
         />
         / {mon.stats.hp}
-        <progress
-          aria-label={label + " health"}
-          value={mon.hp || 0}
-          max={mon.stats.hp}
-        />
+        {incoming?.power ? <span>{pct(incoming.ko)} KO</span> : null}
       </label>
-      <div
-        className="match-moves"
-        style={{ "--slots": Math.max(1, mon.moves.filter((m) => m.pp).length) }}
-      >
+      <div className="projected-health" aria-hidden="true">
+        <i style={{ width: hp.minimumWidth + "%" }} />
+        <i style={{ width: hp.rangeWidth + "%" }} />
+      </div>
+      <p className="projected-label">
+        {hp.projected
+          ? `${hp.minimum}–${hp.maximum} HP after a normal hit`
+          : `${mon.hp || "—"} current HP`}
+      </p>
+      <div className="match-moves">
+        <div className="move-columns">
+          <span>Move</span>
+          <span>PP</span>
+          <span>Damage</span>
+          <span>KO</span>
+        </div>
         {info?.moves.map((move, i) => (
           <Move
             key={move.name}
             move={move}
             active={i === selected}
+            expanded={expanded && i === selected}
+            rollsId={rollsId}
             choose={() => select(i)}
           />
         ))}
       </div>
-      <Stats mon={mon} info={info} update={update} label={label} />
-      <Team
-        members={members}
-        active={mon}
-        choose={choose}
-        metadata={metadata}
-        side={side}
-      />
+      <details className="stat-fold">
+        <summary>
+          Stats and stages{" "}
+          {Object.values(mon.stages).some(Boolean) && "· Modified"}
+        </summary>
+        <Stats mon={mon} info={info} update={update} label={label} />
+      </details>
     </article>
   );
 }
@@ -288,18 +335,41 @@ export default function Matchup({
   disabled,
   demo = false,
 }) {
-  const [player, setPlayer] = useState(initial ?? players[0]);
-  const [opponent, setOpponent] = useState(opponents[0]);
-  const [left, pickLeft] = useState(0),
-    [right, pickRight] = useState(0);
-
+  const [playerId, setPlayerId] = useState((initial ?? players[0]).id);
+  const [opponentId, setOpponentId] = useState(opponents[0].id);
+  const [drafts, setDrafts] = useState({ player: {}, opponent: {} });
+  const [expanded, setExpanded] = useState(false);
+  const rollsId = React.useId();
+  const original = players.find((p) => p.id === playerId) ?? players[0];
+  const rival = opponents.find((p) => p.id === opponentId) ?? opponents[0];
+  const playerDraft = drafts.player[original.id];
+  const opponentDraft = drafts.opponent[rival.id];
+  const player = { ...original, ...playerDraft?.changes };
+  const opponent = { ...rival, ...opponentDraft?.changes };
   const { data, error, retry } = usePreview(player, opponent);
-  // The API indexes the order matrix by player move first, then opponent move.
-  const first = data?.order[left][right];
-  const move = data?.player.moves[left];
+  const left = data?.player.moves[playerDraft?.move] ? playerDraft.move : 0;
+  const right = data?.opponent.moves[opponentDraft?.move]
+    ? opponentDraft.move
+    : 0;
 
-  const original = players.find((p) => p.id === player.id);
-  const rival = opponents.find((p) => p.id === opponent.id);
+  // Store edits by side and member so switches retain each member’s settings.
+  function updateDraft(side, id, patch) {
+    setDrafts((previous) => ({
+      ...previous,
+      [side]: { ...previous[side], [id]: { ...previous[side][id], ...patch } },
+    }));
+  }
+
+  // Re-clicking the active move toggles the shared panel for both combatants.
+  function chooseMove(side, id, index, active) {
+    updateDraft(side, id, { move: index });
+    setExpanded(index === active ? !expanded : true);
+  }
+
+  // The API indexes the order matrix by player move first, then opponent move.
+  const first = data?.order[left]?.[right];
+  const move = data?.player.moves[left];
+  const incoming = data?.opponent.moves[right];
   // Only the lead and move slot carry over to a battle. Require the original
   // HP and stages so the preview matches the opening we submit.
   const modified = [
@@ -332,22 +402,25 @@ export default function Matchup({
           className="secondary"
           type="button"
           onClick={() => {
-            setPlayer(original);
-            setOpponent(rival);
+            setDrafts({ player: {}, opponent: {} });
+            setExpanded(false);
           }}
         >
-          Reset HP and stages
+          {demo ? "Restore full HP" : "Reset HP and stages"}
         </button>
       </div>
-      <p>
-        Pick a Pokémon and move on each side. Ranges show normal hits as a share
-        of maximum HP. KO chances include misses and critical hits, assuming the
-        move gets a turn.
-      </p>
-      <p className="muted">
-        HP and stage edits are temporary and reset when you change that member.
-        This preview leaves out switches and trainer decisions.
-      </p>
+      <details className="help">
+        <summary>Damage ranges and temporary edits</summary>
+        <p>
+          Pick a Pokémon and move on each side. Ranges show normal hits as a
+          share of maximum HP. KO chances include misses and critical hits,
+          assuming the move gets a turn.
+        </p>
+        <p className="muted">
+          Each member keeps its temporary HP and stage edits until reset. This
+          preview calculates a single hit for each selected move.
+        </p>
+      </details>
       <Errors error={error} />
       {error && retry && (
         <button type="button" className="secondary" onClick={retry}>
@@ -355,7 +428,7 @@ export default function Matchup({
         </button>
       )}
       <div className="match-order" role="status">
-        {data ? (
+        {first ? (
           <>
             <b>
               {first === "tie"
@@ -363,58 +436,67 @@ export default function Matchup({
                 : data[first].name + " moves first"}
             </b>
             <span>
-              {moveLabel(move.name)} vs{" "}
-              {moveLabel(data.opponent.moves[right].name)}
+              {data.player.effective.speed} Speed vs{" "}
+              {data.opponent.effective.speed} · Move priority {move.priority} vs{" "}
+              {incoming.priority}
             </span>
-            <div className="match-mobile">
-              {[move, data.opponent.moves[right]].map((m, i) => (
-                <span key={i}>
-                  {i ? data.opponent.name : data.player.name} ·{" "}
-                  {m.power
-                    ? m.range_fraction[1] === 0
-                      ? "0 damage"
-                      : pct(m.ko) + " KO"
-                    : moveLabel(m.effect)}
-                </span>
-              ))}
-            </div>
           </>
         ) : error ? (
           "Calculation unavailable"
         ) : (
           "Calculating matchup…"
         )}
+        <span className="roll-key">
+          <i /> HP left after a normal hit <i /> Roll range
+        </span>
       </div>
       <div className="match-pair">
         <Fighter
           side="player"
           mon={player}
           info={data?.player}
-          update={setPlayer}
+          update={(p) =>
+            updateDraft("player", p.id, {
+              changes: { hp: p.hp, stages: p.stages },
+            })
+          }
           members={players}
           metadata={metadata}
-          choose={(p) => {
-            setPlayer(p);
-            pickLeft(0);
-          }}
+          choose={(p) => setPlayerId(p.id)}
           selected={left}
-          select={pickLeft}
+          select={(i) => chooseMove("player", player.id, i, left)}
+          incoming={incoming}
+          expanded={expanded && !!first}
+          rollsId={rollsId}
         />
         <Fighter
           side="opponent"
           mon={opponent}
           info={data?.opponent}
-          update={setOpponent}
+          update={(p) =>
+            updateDraft("opponent", p.id, {
+              changes: { hp: p.hp, stages: p.stages },
+            })
+          }
           members={opponents}
           metadata={metadata}
-          choose={(p) => {
-            setOpponent(p);
-            pickRight(0);
-          }}
+          choose={(p) => setOpponentId(p.id)}
           selected={right}
-          select={pickRight}
+          select={(i) => chooseMove("opponent", opponent.id, i, right)}
+          incoming={move}
+          expanded={expanded && !!first}
+          rollsId={rollsId}
         />
       </div>
+      <section
+        id={rollsId}
+        className="shared-rolls"
+        aria-label="Selected move damage rolls"
+        hidden={!expanded || !move || !incoming}
+      >
+        <RollDetails side="player" move={move} />
+        <RollDetails side="opponent" move={incoming} />
+      </section>
       <div className="match-bar">
         <span>
           {reason ||
@@ -432,9 +514,15 @@ export default function Matchup({
           </button>
         )}
       </div>
-      <Field label="Battle notes · cleared when you leave this matchup">
-        <textarea rows="2" placeholder="Plan a switch or note a risky roll…" />
-      </Field>
+      <details className="help">
+        <summary>Battle notes</summary>
+        <Field label="Battle notes · cleared when you leave this matchup">
+          <textarea
+            rows="2"
+            placeholder="Plan a switch or note a risky roll…"
+          />
+        </Field>
+      </details>
     </section>
   );
 }

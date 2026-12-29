@@ -46,7 +46,7 @@ export default function RunDesk({
           <p className="eyebrow">
             RUN / {savedRevision ? `REVISION ${savedRevision}` : "UNSAVED"}
           </p>
-          <h1>Roster desk</h1>
+          <h1>Roster</h1>
         </div>
         <button
           className="primary"

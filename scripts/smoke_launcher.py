@@ -40,7 +40,11 @@ with tempfile.TemporaryDirectory(prefix="platinum-launcher-", ignore_cleanup_err
             else:
                 raise RuntimeError("Server did not start")
             with urlopen(f"http://127.0.0.1:{port}/") as response:
-                assert "<html" in response.read().decode().lower()
+                shell = response.read()
+                assert b"<html" in shell.lower()
+            for route in ("demos", "roster", "saves", "battle", "planning"):
+                with urlopen(f"http://127.0.0.1:{port}/{route}") as response:
+                    assert response.read() == shell
             with urlopen(f"http://127.0.0.1:{port}/api/v1/runs/demo-training") as response:
                 run = json.load(response)
                 assert run["reviewed"] and run["roster"][0]["hp"] == run["roster"][0]["stats"]["hp"]

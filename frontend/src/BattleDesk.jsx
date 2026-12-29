@@ -89,7 +89,7 @@ export default function BattleDesk({ run, metadata, dirty }) {
       <div className="section-head">
         <div>
           <p className="eyebrow">BATTLE / {run.id}</p>
-          <h1>Choose your opening.</h1>
+          <h1>Battle simulator</h1>
         </div>
       </div>
       <Errors error={error} />

@@ -7,6 +7,7 @@ from pathlib import Path
 import uvicorn
 from alembic import command
 from alembic.config import Config
+from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
 from platinum.api import create_app
@@ -85,6 +86,15 @@ def main() -> None:
     if args.container:
         uvicorn.run(app, host="0.0.0.0", port=args.port)
         return
+
+    # A bookmarked route reaches the HTTP server before React can read its path.
+    def planner_page() -> FileResponse:
+        """Serve the React shell for known pages while preserving asset and API 404s."""
+        return FileResponse(frontend / "index.html")
+
+    for route in ("demos", "roster", "saves", "battle", "planning"):
+        app.add_api_route(f"/{route}", planner_page, include_in_schema=False)
+
     app.mount("/", StaticFiles(directory=frontend, html=True), name="interface")
     print(f"Open http://127.0.0.1:{args.port} in your browser. Press Ctrl+C here to stop.")
     uvicorn.run(app, host="127.0.0.1", port=args.port)

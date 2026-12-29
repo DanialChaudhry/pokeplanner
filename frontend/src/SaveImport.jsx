@@ -98,7 +98,7 @@ export default function SaveImport({ metadata, onRun }) {
       <div className="section-head">
         <div>
           <p className="eyebrow">SAVE / EXPLICIT REVIEW</p>
-          <h1>Bring your run in.</h1>
+          <h1>Import save</h1>
         </div>
       </div>
       <Errors error={error} />

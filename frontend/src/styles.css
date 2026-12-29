@@ -81,7 +81,10 @@ nav {
   display: flex;
   gap: 4px;
 }
-nav button,
+nav a {
+  text-decoration: none;
+}
+nav a,
 .quiet {
   background: transparent;
   color: #bdccc8;
@@ -597,7 +600,7 @@ footer {
     justify-content: space-between;
     overflow: auto;
   }
-  nav button {
+  nav a {
     padding: 10px 9px;
     font-size: 12px;
     white-space: nowrap;

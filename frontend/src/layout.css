@@ -1,0 +1,423 @@
+/* Shared controls keep the existing mint/player and amber/opponent convention. */
+:root {
+  --paper: #10191b;
+  --line: #334446;
+  --mint: #94e0c0;
+  --ink: #ebf2ef;
+  --note: #afc2bf;
+  background: var(--paper);
+  font:
+    15px/1.45 "Segoe UI",
+    system-ui,
+    sans-serif;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.shell {
+  background: var(--paper);
+}
+header {
+  min-height: 64px;
+  padding-block: 7px;
+  flex-wrap: wrap;
+}
+.brand,
+.brand small,
+.eyebrow {
+  letter-spacing: 0;
+}
+.brand b {
+  font-size: 17px;
+}
+.brand small {
+  font-size: 11px;
+}
+.brand-mark {
+  display: flex;
+}
+nav a,
+.quiet {
+  font-size: 14px;
+}
+nav a:hover,
+.quiet:hover,
+.fixture:hover,
+.result-line:hover,
+.result-line[data-open="true"] {
+  background: #1b302e;
+}
+.new-run,
+.secondary {
+  background: #1c292b;
+  color: var(--ink);
+  border: 1px solid #4e6462;
+}
+.primary,
+.secondary,
+.new-run {
+  min-height: 36px;
+  padding: 7px 13px;
+  font-size: 14px;
+  font-weight: 600;
+  border-radius: 4px;
+}
+.primary:hover,
+.secondary:hover,
+.new-run:hover {
+  filter: brightness(1.15);
+}
+.workspace {
+  max-width: 1180px;
+  padding-block: 28px 48px;
+}
+.workspace h1 {
+  font-size: 26px;
+  letter-spacing: -0.025em;
+  margin: 4px 0;
+}
+h2 {
+  font-size: 20px;
+}
+h3 {
+  font-size: 17px;
+}
+.panel {
+  padding: 16px;
+  border-radius: 4px;
+}
+footer {
+  font-size: 12px;
+}
+.help > summary,
+.stat-fold > summary {
+  min-height: 34px;
+  padding: 7px 0;
+}
+.help {
+  color: var(--note);
+  font-size: 14px;
+}
+.desk-title,
+.filters {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.desk-title {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 10px;
+  overflow-wrap: anywhere;
+}
+.desk-title h2 {
+  margin: 0;
+}
+.desk-title span,
+.fixture small,
+.tally,
+.muted {
+  color: var(--note);
+  font-size: 14px;
+}
+.desk-title select,
+.filters select {
+  max-width: 100%;
+  padding: 6px 8px;
+  border: 1px solid #526965;
+  background: #182626;
+  color: var(--ink);
+  border-radius: 3px;
+}
+/* Run library and the independent catalog of practice teams. */
+.run-intro h1 {
+  font-size: clamp(34px, 4vw, 48px);
+  letter-spacing: -0.04em;
+  line-height: 1.08;
+  margin: 12px 0 16px;
+}
+.run-intro h1 span {
+  color: var(--you);
+}
+.run-intro p {
+  max-width: 48ch;
+  margin: 0;
+  line-height: 1.6;
+}
+.run-intro .actions {
+  margin: 21px 0 0;
+  align-items: center;
+}
+.run-intro .text-action {
+  padding-inline: 6px;
+}
+#practice-battles {
+  scroll-margin-top: 16px;
+}
+#practice-battles:target h2 {
+  color: var(--you);
+}
+.desk {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(350px, 1fr);
+  gap: 6%;
+}
+.desk aside {
+  padding-top: 6px;
+}
+.desk .help {
+  margin-top: 24px;
+}
+.desk .saved {
+  margin-top: 36px;
+}
+.run {
+  align-items: center;
+  padding: 16px 6px;
+  background: var(--surface);
+}
+.run span:last-child,
+.text-action {
+  color: var(--mint);
+  font-size: 14px;
+}
+.text-action {
+  background: transparent;
+  padding: 6px 0;
+}
+.text-action:hover,
+.odds button:hover {
+  text-decoration: underline;
+}
+.fixture,
+.member {
+  display: grid;
+  grid-template-columns: 42px 1fr auto;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 4px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  width: 100%;
+  color: var(--ink);
+  background: transparent;
+}
+.fixture b,
+.slot-number,
+.health {
+  font:
+    600 14px Consolas,
+    monospace;
+  color: var(--mint);
+}
+.fixture small {
+  font-size: 13px;
+}
+.tally {
+  margin: 12px 0 26px;
+}
+.health progress {
+  display: block;
+  height: 9px;
+  margin-top: 5px;
+}
+/* Pair the move lists closely so both benches fit on a laptop screen. */
+.matchup,
+.match-bar,
+.match-order {
+  margin: 8px 0;
+}
+.match-order,
+.fighter,
+.match-move,
+.match-chips button,
+.match-move button,
+.match-type {
+  border-radius: 3px;
+}
+.fighter {
+  padding: 12px;
+}
+.fighter h3 {
+  font-size: 21px;
+}
+.fighter .eyebrow {
+  font-size: 13px;
+}
+.match-hp {
+  margin: 7px 0;
+}
+.match-moves {
+  min-height: auto;
+}
+.match-move {
+  margin-bottom: 4px;
+}
+.match-move button {
+  padding: 5px 10px;
+}
+.match-move details > summary {
+  min-height: 26px;
+  padding: 4px 10px;
+  font-size: 12px;
+}
+.match-chips {
+  padding: 4px;
+  gap: 5px;
+  margin: 2px 0;
+}
+.match-chips button {
+  padding: 5px;
+  min-height: 34px;
+}
+.match-team {
+  min-height: 0;
+}
+.stat-fold {
+  border-block: 1px solid var(--line);
+  margin: 5px 0 9px;
+}
+/* Sort only the trial estimates. Proof status always has priority. */
+.comparison {
+  margin-top: 22px;
+}
+.filters {
+  margin: 14px 0;
+  font-size: 14px;
+}
+.odds {
+  font-size: 14px;
+}
+.odds th,
+.odds td {
+  text-align: right;
+  padding: 9px 8px;
+  border-color: var(--line);
+}
+.odds th:first-child,
+.odds .line-detail {
+  text-align: left;
+}
+.odds button {
+  color: inherit;
+  background: none;
+  padding: 6px 0;
+  font-weight: 600;
+  text-align: inherit;
+}
+.odds thead {
+  background: #1a2729;
+  color: var(--note);
+}
+.odds tbody th button,
+.odds td:nth-child(2) {
+  color: var(--mint);
+  font-weight: 650;
+}
+.odds small {
+  display: block;
+  color: var(--note);
+  font-weight: 400;
+}
+.line-detail .panel {
+  margin: 0;
+}
+@media (max-width: 860px) {
+  .desk {
+    grid-template-columns: 100%;
+    gap: 28px;
+  }
+  nav {
+    order: 3;
+    width: 100%;
+    flex-wrap: wrap;
+  }
+  nav a {
+    font-size: 13px;
+    padding: 8px;
+    min-height: 36px;
+  }
+  .workspace {
+    padding: 18px 14px 30px;
+  }
+  .desk-title label {
+    min-width: 0;
+  }
+}
+@media (max-width: 700px) {
+  /* Keep the sort controls reachable and label every value without horizontal scrolling. */
+  .odds,
+  .odds tbody,
+  .odds thead,
+  .odds .line-detail {
+    display: block;
+  }
+  .odds thead tr {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+  }
+  .odds thead th {
+    font-size: 12px;
+    padding: 4px;
+  }
+  .odds thead th:first-child,
+  .odds thead th:last-child {
+    display: none;
+  }
+  .odds tr {
+    display: block;
+  }
+  .odds .result-line {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    border-bottom: 1px solid #65817b;
+  }
+  .odds .result-line th,
+  .odds .result-line td {
+    border: 0;
+    text-align: left;
+    padding: 5px;
+  }
+  .odds .result-line th {
+    grid-column: 1/-1;
+  }
+  .odds .result-line td:before {
+    display: block;
+    content: attr(data-title);
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--note);
+  }
+  .odds .line-detail {
+    padding: 0;
+  }
+  .odds .panel {
+    padding: 10px;
+  }
+  .fixture {
+    font-size: 14px;
+    grid-template-columns: 34px 1fr auto;
+  }
+  .member {
+    grid-template-columns: 22px 1fr auto;
+  }
+  .filters select,
+  .desk-title select {
+    display: block;
+    margin-top: 4px;
+  }
+}
+
+/* Keep all six destinations reachable without an orphaned tab on narrow phones. */
+@media (max-width: 540px) {
+  nav {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2px;
+  }
+  nav a {
+    text-align: center;
+    padding: 8px 1px;
+  }
+}

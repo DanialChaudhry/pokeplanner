@@ -1,27 +1,40 @@
 import React, { useEffect, useState } from "react";
 import { get, post } from "./api";
-import { Errors, Field } from "./components";
+import { displayName } from "./model";
+import { Errors } from "./components";
 import Matchup from "./Matchup";
-import { Metrics } from "./Results";
-import Replay, { moveLabel } from "./Replay";
+import OpeningTable from "./OpeningTable";
 
 // Compare seeded openings and inspect how each plan handles unfavorable rolls.
 export default function Practice({ metadata }) {
-  const [replay, setReplay] = useState(null);
-  const [sortMode, setSortMode] = useState("crits"),
-    [options, setOptions] = useState([]),
+  const [options, setOptions] = useState([]),
     [selected, setSelected] = useState(null),
     [rows, setRows] = useState(null),
     [busy, setBusy] = useState(false),
     [error, setError] = useState(null);
 
   useEffect(() => {
-    get("demos").then(setOptions).catch(setError);
+    // Dashboard links select a team without storing any run data in the URL.
+    let active = true;
+    const team = new URLSearchParams(location.search).get("team");
+    get("demos")
+      .then((data) => {
+        if (!active) return;
+        setOptions(data);
+        const match = data.find((option) => String(option.id) === team);
+        if (match) compare(match);
+      })
+      .catch((error) => {
+        if (active) setError(error);
+      });
+    return () => {
+      active = false;
+    };
   }, []);
 
   // Clear the previous replay before loading all openings for a new matchup.
   async function compare(option) {
-    setReplay(null);
+    history.replaceState(null, "", "?team=" + encodeURIComponent(option.id));
     setSelected(option);
     setRows(null);
     setBusy(true);
@@ -47,7 +60,6 @@ export default function Practice({ metadata }) {
         move: move.slot,
       });
 
-      setReplay(null);
       setRows([...rows.filter((r) => !r.custom), plan]);
       document.getElementById("openings")?.focus();
     } catch (e) {
@@ -59,30 +71,49 @@ export default function Practice({ metadata }) {
 
   return (
     <section className="workspace">
-      <h1>Compare openings</h1>
-      <p>
-        These practice teams start at full HP and use a limited set of Platinum
-        moves. Your team size comes first. Practice opponents stay in until they
-        faint.
-      </p>
-      {!options.length && !error && (
-        <p role="status">Loading practice teams…</p>
-      )}
-      <div className="practice-grid">
-        {options.map((option) => (
-          <button
-            key={option.id}
-            className="secondary"
-            aria-pressed={selected === option}
-            disabled={busy}
-            onClick={() => compare(option)}
+      <div className="desk-title">
+        <div>
+          <p className="muted">Platinum singles / Practice battle</p>
+          <h1>Battle planner</h1>
+        </div>
+        <label>
+          Matchup{" "}
+          <select
+            disabled={busy || !options.length}
+            value={selected?.id ?? ""}
+            onChange={(e) =>
+              compare(options.find((t) => String(t.id) === e.target.value))
+            }
           >
+            <option value="" disabled>
+              {options.length ? "Choose teams" : "Loading…"}
+            </option>
+            {options.map((t) => (
+              <option key={t.id} value={t.id}>
+                {t.size}v{t.foes} · {t.difficulty} ·{" "}
+                {displayName(t.player[0], metadata)} vs{" "}
+                {displayName(t.opponent[0], metadata)}
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
+      <p className="muted">
+        Full HP · Limited Platinum moves · Opponents stay in until they faint.
+      </p>
+      {!selected &&
+        options.map((t) => (
+          <button className="fixture" key={t.id} onClick={() => compare(t)}>
             <b>
-              {option.size}v{option.foes} · {option.difficulty}
+              {t.size}v{t.foes}
             </b>
+            <span>
+              {displayName(t.player[0], metadata)} vs{" "}
+              {displayName(t.opponent[0], metadata)}
+            </span>
+            <small>{t.difficulty}</small>
           </button>
         ))}
-      </div>
       {selected && (
         <>
           <div className="match-bar">
@@ -91,7 +122,9 @@ export default function Practice({ metadata }) {
                 {rows ? "Testing your opening…" : "Testing every lead…"}
               </span>
             ) : (
-              <a href="#openings">Jump to results and replay ↓</a>
+              <a href="#openings">
+                {rows ? "Full-HP results ↓" : "See error ↓"}
+              </a>
             )}
           </div>
           <Matchup
@@ -108,73 +141,8 @@ export default function Practice({ metadata }) {
       <div id="openings" tabIndex={-1}>
         <Errors error={error} />
         {busy && <p>Simulating each opening with the same trial seeds…</p>}
-        {rows && (
-          <>
-            <h2>
-              {selected.size}v{selected.foes} · {selected.difficulty}
-            </h2>
-            <p>
-              All openings use the same {rows[0].trials} seeds and automatic
-              follow-up decisions. Small differences may reflect sampling noise.
-            </p>
-            <Field label="Rank guaranteed deathless lines first">
-              <select
-                value={sortMode}
-                onChange={(e) => setSortMode(e.target.value)}
-              >
-                <option value="crits">Enemy always crits</option>
-                <option value="no-crits">No critical hits</option>
-              </select>
-            </Field>
-            <p>
-              Then sorted by simulated wins. Guarantees cover every modeled AI
-              move and speed tie at fixed damage rolls, including accuracy
-              checks. The percentages below use normal random trials and
-              automatic follow-up moves.
-            </p>
-            <a href="#replay">View turn-by-turn replay ↓</a>
-            {[...rows]
-              .sort(
-                (a, b) =>
-                  Number(b.guarantees[sortMode]) -
-                    Number(a.guarantees[sortMode]) ||
-                  b.win_probability - a.win_probability ||
-                  b.deathless_win_probability - a.deathless_win_probability,
-              )
-              .map((row) => (
-                <div key={row.move}>
-                  <h3>
-                    {row.move.includes(" ") ? row.move : moveLabel(row.move)}
-                  </h3>
-                  <b className={row.guarantees[sortMode] ? "proof" : "muted"}>
-                    {row.guarantees[sortMode]
-                      ? "Guaranteed deathless under selected rolls"
-                      : "No deathless guarantee found"}
-                  </b>
-                  <button
-                    type="button"
-                    className="secondary"
-                    onClick={() => {
-                      setReplay({ id: row.analysis_id, mode: sortMode });
-                      requestAnimationFrame(() =>
-                        document.getElementById("replay")?.scrollIntoView(),
-                      );
-                    }}
-                  >
-                    View line ·{" "}
-                    {row.move.includes(" ") ? row.move : moveLabel(row.move)}
-                  </button>
-                  <Metrics result={row} />
-                </div>
-              ))}
-            <div id="replay">
-              <Replay
-                key={rows.at(-1).analysis_id + JSON.stringify(replay)}
-                rows={rows}
-                initial={replay}
-              />
-            </div>
-          </>
+        {rows?.length > 0 && (
+          <OpeningTable key={rows.at(-1).analysis_id} rows={rows} />
         )}
       </div>
     </section>
